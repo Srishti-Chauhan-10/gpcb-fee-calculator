@@ -1,7 +1,6 @@
 import {
   ACTIVITY_TYPES,
   CONSENT_TYPES,
-  YEAR_OPTIONS,
   DG_SET_FEE_SLABS,
 } from '../config/calculatorConfig.js';
 
@@ -68,56 +67,73 @@ export function getDgSetAnnualFeeSlab(ratingKva) {
  * @param {object} input
  * @returns {{ valid: boolean, errors: Record<string, string>, normalized?: object }}
  */
+
 export function validateCalculatorInput(input = {}) {
   const errors = {};
 
   // 1. Type of Activity
   const activityType =
-    typeof input.activityType === 'string' ? input.activityType.trim() : '';
+    typeof input.activityType === 'string'
+      ? input.activityType.trim()
+      : '';
+
   if (!activityType || !ACTIVITY_TYPES.includes(activityType)) {
     errors.activityType = 'Please select a valid Type of Activity.';
   }
 
   // 2. Consent Type
   const consentTypeObj = resolveConsentType(input.consentType);
+
   if (!consentTypeObj) {
     errors.consentType =
       'Please select Consent Type (Consent to Establish or Consent to Operate).';
   }
 
-  // 3. Rating of D.G. Set (KVA)
+  // 3. DG Set Rating
   const rawRating = input.dgRatingKva;
   let parsedRating = NaN;
+
   if (typeof rawRating === 'number') {
     parsedRating = rawRating;
-  } else if (typeof rawRating === 'string' && rawRating.trim() !== '') {
+  } else if (
+    typeof rawRating === 'string' &&
+    rawRating.trim() !== ''
+  ) {
     const cleaned = rawRating.trim();
-    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+
+    if (/^[+]?\d+(\.\d+)?$/.test(cleaned)) {
       parsedRating = Number(cleaned);
     }
   }
 
   if (!Number.isFinite(parsedRating) || parsedRating <= 0) {
     errors.dgRatingKva =
-      'Please enter a valid positive numeric DG Set rating in KVA (greater than 0).';
+      'Please enter a valid positive DG Set rating in KVA.';
   }
 
-  // 4. Number of Years Applied For
-  const parsedYears = Number(input.years);
-  const validYearValues = new Set(YEAR_OPTIONS.map((opt) => opt.value));
-  if (
-    input.years === '' ||
-    input.years === null ||
-    input.years === undefined ||
-    !Number.isInteger(parsedYears) ||
-    !validYearValues.has(parsedYears)
-  ) {
-    errors.years = 'Please select the Number of Years Applied For.';
+  // 4. Number of Years
+  // Required only for CTO
+  let parsedYears = null;
+
+  if (consentTypeObj?.value === 'CTO') {
+    parsedYears = Number(input.years);
+
+    if (
+      input.years === '' ||
+      input.years === null ||
+      input.years === undefined ||
+      !Number.isInteger(parsedYears) ||
+      parsedYears < 1
+    ) {
+      errors.years =
+        'Please enter a valid number of years (minimum 1).';
+    }
   }
 
-  // 5. Consent Required Under (Acts)
+  // 5. Acts
   const waterAct = Boolean(input.acts?.water);
   const airAct = Boolean(input.acts?.air);
+
   if (!waterAct && !airAct) {
     errors.acts =
       'Please select at least one Act (Water Act, Air Act, or both).';
@@ -142,6 +158,9 @@ export function validateCalculatorInput(input = {}) {
     },
   };
 }
+
+
+
 
 /**
  * Calculates the GPCB DG-Set Consent Fee and produces a complete Fee Breakup & Summary.
@@ -205,7 +224,9 @@ export function calculateConsentFee(input) {
         consentTypeLabel: consentType.label,
         dgRatingKva,
         years,
-        yearsLabel: years === 1 ? '1 Year' : `${years} Years`,
+        yearsLabel: isCte
+  ? 'Not Applicable'
+  : `${years} ${years === 1 ? 'Year' : 'Years'}`,
         acts: {
           water: acts.water,
           air: acts.air,

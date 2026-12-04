@@ -133,23 +133,31 @@
             </div>
 
             <!-- Field 4: Number of Years Applied For -->
-            <div class="form-group" data-field="years">
-              <label for="years" class="form-label">
-                Number of Years Applied For <span class="req-star" aria-hidden="true">*</span>
-              </label>
-              <div class="select-wrapper">
-                <select id="years" name="years" class="form-control" required aria-describedby="error-years">
-                  <option value="">Select Years</option>
-                </select>
-                <span class="select-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                  </svg>
-                </span>
-              </div>
-              <p class="field-error" id="error-years" role="alert"></p>
-            </div>
-          </div>
+            
+<!-- Field 4: Number of Years Applied For (CTO only) -->
+<div class="form-group hidden" data-field="years" id="years-field">
+  <label for="years" class="form-label">
+    Number of Years Applied For
+    <span class="req-star" id="years-required-star" aria-hidden="true">*</span>
+  </label>
+
+  <div class="unit-input-group">
+    <input
+      type="number"
+      id="years"
+      name="years"
+      class="form-control unit-input"
+      min="1"
+      step="1"
+      inputmode="numeric"
+      placeholder="Enter number of years"
+      aria-describedby="error-years"
+    />
+    <span class="unit-badge">Years</span>
+  </div>
+
+  <p class="field-error" id="error-years" role="alert"></p>
+</div>
 
           <!-- Separate Consent Required Under Section -->
           <div class="acts-section" data-field="acts">
